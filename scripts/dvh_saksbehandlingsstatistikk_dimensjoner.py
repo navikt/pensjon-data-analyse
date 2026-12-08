@@ -58,6 +58,11 @@ TABLES = [
         "bigquery_table": "dt_kodeverk__dim_org",
         "oracle_table": "DT_KODEVERK.DIM_ORG",
         "schema": None,
+    },
+    {
+        "bigquery_table": "dt_p__dim_utenlandstilsnitt",
+        "oracle_table": "DT_P.DIM_UTENLANDSTILSNITT",
+        "schema": None,
     }
 ]
 

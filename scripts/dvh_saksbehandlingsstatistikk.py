@@ -25,13 +25,14 @@ else:
 
 DATASET_NAME = "dvh_sky_spu"
 bigquery_table = "sbx_sak__spu_analyse"
-oracle_sql_path = Path(__file__).parent.parent / "sql" / "dvh_uforetrygd_analyse.sql"
 schema = DefaultSchemas.SAKSBEHANDLING_ANALYSE.value
 table_id = f"{GCP_PROJECT_ID}.{DATASET_NAME}.{bigquery_table}"
 
 if __name__ == "__main__":
     client = gcp_utils.get_bigquery_client(project=GCP_PROJECT_ID, target_principal=TARGET_PRINCIPAL)
     pesys_utils.set_db_secrets(secret_name=GCP_SECRET_NAME, project_id=GCP_PROJECT_ID_NUMERIC)
+
+    oracle_sql_path = Path(__file__).parent.parent / "sql" / "dvh_uforetrygd_analyse_del1.sql"
     with pesys_utils.connect_to_oracle() as oracle_client:
         df_sbh = pesys_utils.pandas_from_sql(
             sqlfile=oracle_sql_path,
@@ -40,6 +41,23 @@ if __name__ == "__main__":
             lowercase=True,
         )
     job_config = LoadJobConfig(schema=schema, write_disposition="WRITE_TRUNCATE")
+
+    job = client.load_table_from_dataframe(df_sbh, table_id, job_config=job_config)
+    job.result()
+    logger.info(f"{len(df_sbh)} rader ble skrevet til {table_id}.")
+    logger.info(f"Ferdig med tabellen {bigquery_table}.")
+    logger.info("Fullført overføring av data fra Oracle til BigQuery.")
+    
+    # Del 2 av tabell
+    oracle_sql_path = Path(__file__).parent.parent / "sql" / "dvh_uforetrygd_analyse_del2.sql"
+    with pesys_utils.connect_to_oracle() as oracle_client:
+        df_sbh = pesys_utils.pandas_from_sql(
+            sqlfile=oracle_sql_path,
+            con=oracle_client,
+            tuning=10_000,
+            lowercase=True,
+        )
+    job_config = LoadJobConfig(schema=schema, write_disposition="WRITE_APPEND")
 
     job = client.load_table_from_dataframe(df_sbh, table_id, job_config=job_config)
     job.result()

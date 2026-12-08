@@ -47,8 +47,10 @@ if __name__ == "__main__":
     logger.info(f"{len(df_sbh)} rader ble skrevet til {table_id}.")
     logger.info(f"Ferdig med tabellen {bigquery_table}.")
     logger.info("Fullført overføring av data fra Oracle til BigQuery.")
+    del df_sbh
     
     # Del 2 av tabell
+    client = gcp_utils.get_bigquery_client(project=GCP_PROJECT_ID, target_principal=TARGET_PRINCIPAL)
     oracle_sql_path = Path(__file__).parent.parent / "sql" / "dvh_uforetrygd_analyse_del2.sql"
     with pesys_utils.connect_to_oracle() as oracle_client:
         df_sbh = pesys_utils.pandas_from_sql(
